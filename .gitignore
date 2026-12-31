@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env*
+*.log
+.firebase/
+.dev.vars*
+.wrangler/
+gha-creds-*.json
