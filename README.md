@@ -42,11 +42,11 @@ flowchart LR
   Theme -.-> Outlet
 ```
 
-The shell keeps the header mounted and activates one route at a time. The browser resolves app aliases through an import map. Vue is shared. The other frameworks load when their routes open. The Angular demo uses JIT. Evaluate AOT before enforcing a restrictive content security policy.
+The shell keeps the header mounted and activates one route at a time. The [App map](shell/index.html) connects aliases to bundle URLs through the browser’s native import map. For example, the shell routes `/feed` to Feed, then the browser resolves `@demo/feed` to `/feed/app.js`. See [how the App map works](https://github.com/tubatek/mfe/blob/main/docs/guide/tech/architecture.md#app-map). Vue is shared. The other frameworks load when their routes open. The Angular demo uses JIT. Evaluate AOT before enforcing a restrictive content security policy.
 
 | Directory | Responsibility |
 | --- | --- |
-| [shell](shell/) | HTML, import map, navigation, theme CSS and lifecycle |
+| [shell](shell/) | HTML, App map, navigation, theme CSS and lifecycle |
 | [apps](apps/) | Persistent header and five routed applications |
 | [shared](shared/) | Appearance defaults and theme integration |
 | [scripts](scripts/) | esbuild bundling and loopback HTTP server |
@@ -74,7 +74,7 @@ npx playwright install chromium firefox webkit
 npm run verify
 ```
 
-Linux runners can use `npx playwright install --with-deps chromium firefox webkit`. The suite checks hosting rules, import maps and five scenarios on three browser engines. The retry test simulates a failed import in the test browser only.
+Linux runners can use `npx playwright install --with-deps chromium firefox webkit`. The suite checks hosting rules, the App map and five scenarios on three browser engines. The retry test simulates a failed import in the test browser only.
 
 ## Share a preview
 
