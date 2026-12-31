@@ -52,7 +52,7 @@ flowchart LR
 
 ### Cloudflare Pages
 
-Create a Direct Upload project with production branch `main`. Set variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PROJECT`. Store a scoped Pages deployment token in `CLOUDFLARE_API_TOKEN`. The workflow uploads dist using Wrangler. Confirm the production branch matches before dispatch to avoid a preview-only URL.
+Create a Direct Upload project with production branch `main`. Set variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PROJECT`. Create a [custom API token](https://dash.cloudflare.com/profile/api-tokens) with Account → Cloudflare Pages → Edit scoped to the target account. Save it as the GitHub environment secret `CLOUDFLARE_API_TOKEN`. Keep it out of source and browser bundles. The workflow uploads dist using Wrangler. Confirm the production branch matches before dispatch to avoid a preview-only URL.
 
 ### Netlify
 
@@ -77,9 +77,10 @@ Set `GCP_WORKLOAD_IDENTITY_PROVIDER` to the full provider resource name, `GCP_SE
 
 ## Verify and recover
 
-From the repository root with the corresponding build in dist, use PowerShell:
+Use the deployed commit. Run `npm ci` with development dependencies. For manual upload keep the original `dist` directory. For Actions extract the matching site artifact into `dist` so `dist/index.html` exists. Install the browsers once before checking the site. Run in PowerShell from the repository root.
 
 ```powershell
+npx playwright install chromium firefox webkit
 $env:SITE_URL = 'https://your-demo.example'
 node .devops/smoke.mjs
 $env:BASE_URL = $env:SITE_URL

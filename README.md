@@ -2,7 +2,7 @@
 
 Run Vue, React, Angular and Web Components in one browser workspace. Switch between apps, keep a search filter and change the theme without reloading the shell.
 
-[Online demo](https://tubatek-mfe.speechy.vn/) · [Runtime guide](https://github.com/tubatek/mfe/tree/main/docs/guide/tech) · [Hosting guide](docs/deploy.md) · [Repository models](https://github.com/tubatek/mfe/blob/main/docs/guide/tech/delivery.md)
+[Microfrontend Wiki](https://github.com/tubatek/mfe/wiki) · [Online demo](https://tubatek-mfe.speechy.vn/) · [Runtime guide](https://github.com/tubatek/mfe/tree/main/docs/guide/tech) · [Hosting guide](docs/deploy.md) · [Repository models](https://github.com/tubatek/mfe/blob/main/docs/guide/tech/delivery.md)
 
 ## Run locally
 
