@@ -14,7 +14,7 @@ These are deployment templates. Local verification checks routing rules and the 
 4. Open the assigned HTTPS URL. Reload `/react` and `/feed` directly. A missing JavaScript file should return an error. Run the verification commands below.
 5. Remove the test project when finished. For Cloudflare, choose Git integration up front if you need it. A Direct Upload project can continue using Wrangler.
 
-Cloudflare and Netlify use [explicit route rewrites](../.devops/static/_redirects). A top-level 404 page keeps unrecognized paths separate from the app. See [Cloudflare routing](https://developers.cloudflare.com/pages/configuration/redirects/) and [Netlify rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/).
+[Cloudflare Pages](../.devops/cloudflare/_redirects) rewrites each app route to `/` with status 200. Targeting `/index.html` on Pages caused a 308 redirect that lost the route. [Netlify](../.devops/static/_redirects) uses `/index.html`. A top-level 404 page keeps unrecognized paths separate from the app. See [Cloudflare routing](https://developers.cloudflare.com/pages/configuration/redirects/) and [Netlify rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/).
 
 ## Choosing a provider
 

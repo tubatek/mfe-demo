@@ -10,6 +10,7 @@ assert.deepEqual(azure.routes, routes.map(route => ({route, rewrite: target})))
 assert.equal(google.hosting.public, 'dist')
 assert.deepEqual(google.hosting.rewrites, routes.map(source => ({source, destination: target})))
 assert.deepEqual(read('.devops/static/_redirects').trim().split(/\r?\n/), routes.map(route => route + ' /index.html 200'))
+assert.deepEqual(read('.devops/cloudflare/_redirects').trim().split(/\r?\n/), routes.map(route => route + ' / 200'))
 const handler = runInNewContext(read('.devops/aws/viewer-request.js') + '\nhandler')
 for (const uri of ['/', ...routes]) assert.equal(handler({request:{uri}}).uri, target)
 for (const uri of ['/missing.js', '/feed/app.js', '/shell/theme.css', '/unknown']) {
