@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 test('Stable npm packages across frameworks, Shadow DOM and refresh at 320px',async({page})=>{
  await page.setViewportSize({width:320,height:760})
  await page.goto('/dashboard')
- await expect(page.locator('footer')).toContainText('TubaTek MFE v1.1.5 / Design System 1.0.0 ·')
+ await expect(page.locator('footer')).toContainText('TubaTek MFE v1.1.5 / Design System 1.0.1 ·')
  const toggle=page.getByRole('button',{name:'Dark mode'})
  await expect(page.locator('main .tt-badge')).toBeVisible()
  await toggle.click()

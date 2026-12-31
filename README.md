@@ -54,7 +54,7 @@ The shell keeps the header mounted and activates one route at a time. The [App m
 | [.devops](.devops/) | Provider rules and hosting checks |
 | [.github/workflows](.github/workflows/) | Automatic CI and optional manual deployment |
 
-The lockfile pins [@tubatek/mfe 1.1.5](https://www.npmjs.com/package/@tubatek/mfe/v/1.1.5) and [@tubatek/ui 1.0.0](https://www.npmjs.com/package/@tubatek/ui/v/1.0.0). The footer reads installed versions at build time.
+The lockfile pins [@tubatek/mfe 1.1.5](https://www.npmjs.com/package/@tubatek/mfe/v/1.1.5) and [@tubatek/ui 1.0.1](https://www.npmjs.com/package/@tubatek/ui/v/1.0.1). The footer reads installed versions at build time.
 
 ## Build and test
 
