@@ -1,0 +1,98 @@
+name: Deploy demo
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        type: choice
+        description: Select the configured hosting environment
+        required: true
+        options: [cloudflare, netlify, azure, aws, google]
+permissions:
+  contents: read
+concurrency:
+  group: demo-${{ inputs.provider }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.provider }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: site
+          path: dist
+      - name: Prepare provider files
+        env:
+          PROVIDER: ${{ inputs.provider }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          [[ "$SITE_URL" == https://* ]] || { echo "Set SITE_URL in the target environment"; exit 1; }
+          node .devops/prepare.mjs "$PROVIDER"
+      - name: Publish Cloudflare Pages
+        if: inputs.provider == 'cloudflare'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PROJECT }}
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name="${PROJECT:?}" --branch=main
+      - name: Publish Netlify
+        if: inputs.provider == 'netlify'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli@27.33.0 deploy --dir=dist --prod --no-build --site "${NETLIFY_SITE_ID:?}"
+      - name: Publish Azure Static Web Apps
+        if: inputs.provider == 'azure'
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
+      - name: Assume the AWS deployment role
+        if: inputs.provider == 'aws'
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+      - name: Publish to S3 and refresh CloudFront
+        if: inputs.provider == 'aws'
+        env:
+          BUCKET: ${{ vars.AWS_BUCKET }}
+          DISTRIBUTION: ${{ vars.AWS_DISTRIBUTION_ID }}
+        run: |
+          aws s3 cp dist/ "s3://${BUCKET:?}/" --recursive --exclude index.html --cache-control no-cache
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --content-type text/html --cache-control no-cache
+          id=$(aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION:?}" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+      - name: Authenticate to Google Cloud
+        if: inputs.provider == 'google'
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Publish Firebase Hosting
+        if: inputs.provider == 'google'
+        env:
+          PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: npx --yes firebase-tools@16.0.1 deploy --only hosting --project "${PROJECT:?}" --non-interactive
+      - name: Compare live routes and bundles with the tested artifact
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node .devops/smoke.mjs

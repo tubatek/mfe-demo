@@ -1,0 +1,8 @@
+{
+  "name": "@demo/angular",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build.mjs angular"
+  }
+}
