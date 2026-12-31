@@ -1,0 +1,31 @@
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/dashboard",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/feed",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/react",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/angular",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/elements",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

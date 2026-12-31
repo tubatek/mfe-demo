@@ -1,0 +1,40 @@
+import {test,expect} from '@playwright/test'
+test('lazy feed, persistent header, history and state',async({page})=>{
+  const errors=[],loads=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>loads.push(new URL(r.url()).pathname))
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang','en')
+  await expect(page).toHaveTitle('TubaTek · App workspace')
+  await expect(page.getByRole('navigation',{name:'Apps'})).toBeVisible()
+  await expect(page.locator('h1')).toHaveText('Dashboard')
+  expect(loads).not.toContain('/feed/app.js')
+  const nav=await page.locator('nav').elementHandle()
+  await page.locator('a[href="/feed"]').click()
+  await expect(page.locator('article')).toHaveCount(3)
+  await expect(page.getByRole('status')).toHaveText('3 posts')
+  await page.getByRole('searchbox',{name:'Search the feed'}).fill('Vue')
+  await expect(page.getByRole('status')).toHaveText('1 post')
+  await expect(page.locator('article')).toHaveCount(1)
+  await page.goBack()
+  await expect(page.locator('h1')).toHaveText('Dashboard')
+  await page.goForward()
+  await expect(page.getByRole('searchbox')).toHaveValue('Vue')
+  expect(await nav.evaluate(el=>el.isConnected)).toBeTruthy()
+  expect(loads.filter(x=>x==='/feed/app.js')).toHaveLength(1)
+  expect(errors).toEqual([])
+})
+test('mobile deep links',async({page})=>{
+  await page.setViewportSize({width:360,height:780})
+  for(const path of ['/feed','/dashboard']){
+    expect((await page.goto(path)).status()).toBe(200)
+    await expect(page.locator('h1')).toBeVisible()
+    expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(360)
+  }
+})
+test('recover a failed lazy import',async({page})=>{
+  await page.route('**/feed/app.js',r=>r.abort(),{times:1})
+  await page.goto('/feed')
+  await page.getByRole('button',{name:'Retry'}).click({timeout:7000})
+  await expect(page.getByRole('searchbox')).toBeVisible()
+})

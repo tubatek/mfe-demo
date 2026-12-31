@@ -1,0 +1,24 @@
+{
+  "routes": [
+    {
+      "route": "/dashboard",
+      "rewrite": "/index.html"
+    },
+    {
+      "route": "/feed",
+      "rewrite": "/index.html"
+    },
+    {
+      "route": "/react",
+      "rewrite": "/index.html"
+    },
+    {
+      "route": "/angular",
+      "rewrite": "/index.html"
+    },
+    {
+      "route": "/elements",
+      "rewrite": "/index.html"
+    }
+  ]
+}
