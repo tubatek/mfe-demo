@@ -11,8 +11,12 @@ for(const name of apps){
   const folder=name==='shell'?'shell':'apps/'+name
   const options={absWorkingDir:process.cwd(),entryPoints:[folder+'/src/main.js'],outfile:'dist/'+name+'/app.js',
     format:'esm',target:'es2022',bundle:true,loader:{'.svg':'dataurl'},minify:!dev,external:['vue','@demo/*']}
-  if(dev)await (await context(options)).watch()
-  else await build(options)
+  if(dev){
+    const builder=await context(options)
+    // Wait for every entry before copying CSS and accepting browser requests.
+    await builder.rebuild()
+    await builder.watch()
+  }else await build(options)
 }
 if(!target||dev||target==='shell'){
   mkdirSync('dist/vendor',{recursive:true})

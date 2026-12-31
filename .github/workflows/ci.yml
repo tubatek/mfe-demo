@@ -20,6 +20,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Start from a clean workspace and exercise development routes
+        run: npx playwright test --browser chromium --workers=1
+        env:
+          DEMO_DEV: '1'
       - run: npm run verify
       - name: Verify independent workspace builds
         run: npm run build --workspaces
