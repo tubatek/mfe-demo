@@ -9,7 +9,7 @@ if(!target||dev)rmSync('dist',{recursive:true,force:true})
 for(const name of apps){
   if(target&&!dev&&target!==name)continue
   const folder=name==='shell'?'shell':'apps/'+name
-  const options={entryPoints:[folder+'/src/main.js'],outfile:'dist/'+name+'/app.js',
+  const options={absWorkingDir:process.cwd(),entryPoints:[folder+'/src/main.js'],outfile:'dist/'+name+'/app.js',
     format:'esm',target:'es2022',bundle:true,loader:{'.svg':'dataurl'},minify:!dev,external:['vue','@demo/*']}
   if(dev)await (await context(options)).watch()
   else await build(options)
