@@ -1,0 +1,50 @@
+name: Discussion helper
+run-name: ${{ github.event.discussion.number && format('Discussion {0}', github.event.discussion.number) || 'Read-only verification' }}
+on:
+  discussion:
+    types: [created]
+  discussion_comment:
+    types: [created]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  discussions: write
+
+concurrency:
+  group: docs-helper-${{ github.event_name }}-${{ github.event.discussion.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: github.repository_owner == 'tubatek' && github.ref == 'refs/heads/main' && !github.event.repository.private && (github.event_name == 'workflow_dispatch' || github.event.sender.type == 'User')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      review: ${{ steps.answer.outputs.review }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: tubatek/.github
+          ref: ea0f9c7c74ccc3b88bb3f52960a88e12924b92fe
+          persist-credentials: false
+          sparse-checkout: discussion-helper
+      - name: Check documentation and triage
+        id: answer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node discussion-helper/action.mjs
+      - name: Verify search without publishing
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          node discussion-helper/search.test.mjs
+          node discussion-helper/test.mjs
+  review:
+    if: always() && needs.triage.outputs.review == 'true'
+    needs: triage
+    name: Maintainer review
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Open the discussion link in the run summary. No automated follow-up will be sent.'
